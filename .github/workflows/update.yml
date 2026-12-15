@@ -1,18 +1,18 @@
-name: Monthly update
+name: Daily update
 
-# Проверка upstream (AmnestyTech/investigations) раз в месяц:
-# 1-е число, 04:17 UTC. Дата проверки в README.md/README.ru.md — при каждом запуске;
-# обновление списков коммитится только если файлы реально изменились.
+# Проверка upstream (AmnestyTech/investigations) каждый день:
+# в 05:00 UTC. Дата проверки в README.md/README.ru.md — при каждом запуске;
+# обновление списков коммитится только если файлы списков реально изменились.
 on:
   schedule:
-    - cron: '17 4 1 * *'
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: monthly-update
+  group: daily-update
   cancel-in-progress: false
 
 jobs:
@@ -50,6 +50,6 @@ jobs:
           if ! git diff --cached --quiet -- amnesty.txt amnesty-hosts.txt; then
             git commit -m "Update Amnesty IOC list ($(date -u +%Y-%m-%d))"
           else
-            git commit -m "Record monthly update check ($(date -u +%Y-%m-%d))"
+            git commit -m "Record daily update check ($(date -u +%Y-%m-%d))"
           fi
           git push

@@ -12,7 +12,7 @@ IP addresses are dropped in both files: only domains make it in.
 - Last update check: 2026-12-15
 - Last lists update: 2026-12-15
 <!-- status:end -->
-_(dates in UTC; check — the monthly automated update run, update — the last change to the list files.)_
+_(dates in UTC; check — the daily automated update run, update — the last change to the list files.)_
 
 ## AdGuard Home address (one, permanent)
 
@@ -61,11 +61,11 @@ In the hosts version each line blocks only the exact name, without subdomains �
 > expired and been re-registered by someone unrelated; the rule blocks only DNS queries
 > to that name. Weigh this before enabling the filter on all clients of your network.
 
-## Automatic updates (once a month)
+## Automatic updates (every day)
 
-GitHub Actions (`.github/workflows/update.yml`) on the `17 4 1 * *` schedule (the 1st of the month, 04:17 UTC)
-rebuilds the lists from upstream and commits an update to `main` **only if the files changed**.
-If upstream did not change, there are no commits and the filter addresses keep serving the previous current versions.
+GitHub Actions (`.github/workflows/update.yml`) on the `0 5 * * *` schedule (every day at 05:00 UTC)
+rebuilds the lists from upstream and commits a lists update to `main` **only if the list files changed**.
+The README check date is updated on every run, so a small check-only commit may be made even when the lists themselves did not change.
 
 ## Local rebuild
 
