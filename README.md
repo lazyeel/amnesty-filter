@@ -65,7 +65,7 @@ In the hosts version each line blocks only the exact name, without subdomains â€
 
 GitHub Actions (`.github/workflows/update.yml`) on the `0 5 * * *` schedule (every day at 05:00 UTC)
 rebuilds the lists from upstream and commits a lists update to `main` **only if the list files changed**.
-The README check date is updated on every run, so a small check-only commit may be made even when the lists themselves did not change.
+It also updates the README check date on every run, so the first run of each day adds a small check-only commit even when the lists themselves did not change.
 
 ## Local rebuild
 
