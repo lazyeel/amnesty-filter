@@ -1,0 +1,40 @@
+name: Monthly update
+
+# Проверка upstream (AmnestyTech/investigations) раз в месяц:
+# 1-е число, 04:17 UTC. Коммит в main — только если список реально изменился.
+on:
+  schedule:
+    - cron: '17 4 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Rebuild Amnesty filter from upstream
+        run: python3 build.py
+
+      - name: Commit and push if the list changed
+        run: |
+          if git diff --quiet -- amnesty.txt; then
+            echo "No changes in the list; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add amnesty.txt
+          git commit -m "Update Amnesty IOC list ($(date -u +%Y-%m-%d))"
+          git push
