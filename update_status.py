@@ -1,17 +1,25 @@
 #!/usr/bin/env python3
-"""Update the status block near the top of README.md.
+"""Update the status block near the top of a README file.
 
 The block lives between ``<!-- status:start -->`` and ``<!-- status:end -->``
-markers and looks like::
+markers. The main README.md is English::
+
+    - Last update check: 2026-12-15
+    - Last lists update: 2026-12-15
+
+and README.ru.md is Russian::
 
     - Последняя проверка обновления: 2026-12-15
     - Последнее обновление списков: 2026-12-15
 
-"Проверка" (check) is the date of this run (UTC). "Обновление" (update) is
-the date the lists last changed: it is bumped to today only when
-``--lists-changed`` is given, otherwise the previous value is preserved
-(``—`` if never recorded). Everything outside the markers is left untouched,
-and re-running with the same arguments is a no-op. Stdlib only.
+The language is detected from the existing labels (falling back to the
+``.ru.md`` filename suffix), so each file is rewritten in its own language.
+
+"Check" is the date of this run (UTC). "Update" is the date the lists last
+changed: it is bumped to today only when ``--lists-changed`` is given,
+otherwise the previous value is preserved (``—`` if never recorded).
+Everything outside the markers is left untouched, and re-running with the
+same arguments is a no-op. Stdlib only.
 """
 
 from __future__ import annotations
@@ -24,34 +32,49 @@ from pathlib import Path
 
 START = "<!-- status:start -->"
 END = "<!-- status:end -->"
-CHECK_RE = re.compile(r"Последняя проверка обновления:\s*(\d{4}-\d{2}-\d{2}|—)")
-UPDATE_RE = re.compile(r"Последнее обновление списков:\s*(\d{4}-\d{2}-\d{2}|—)")
+# (check label, update label) per language.
+LABELS = {
+    "en": ("Last update check", "Last lists update"),
+    "ru": ("Последняя проверка обновления", "Последнее обновление списков"),
+}
+DATE_VALUE = r"(\d{4}-\d{2}-\d{2}|—)"
 
 
-def parse_existing(block: str) -> tuple[str, str]:
-    check = CHECK_RE.search(block)
-    update = UPDATE_RE.search(block)
+def detect_language(block: str, readme: Path) -> str:
+    if LABELS["ru"][0] in block:
+        return "ru"
+    if LABELS["en"][0] in block:
+        return "en"
+    return "ru" if readme.name.endswith(".ru.md") else "en"
+
+
+def parse_existing(block: str, lang: str) -> tuple[str, str]:
+    check_label, update_label = LABELS[lang]
+    check = re.search(rf"{re.escape(check_label)}:\s*{DATE_VALUE}", block)
+    update = re.search(rf"{re.escape(update_label)}:\s*{DATE_VALUE}", block)
     return (
         check.group(1) if check else "—",
         update.group(1) if update else "—",
     )
 
 
-def update_readme(readme: Path, *, lists_changed: bool, today: str) -> tuple[str, str]:
+def update_readme(readme: Path, *, lists_changed: bool, today: str) -> tuple[str, str, str]:
     text = readme.read_text(encoding="utf-8")
     if START not in text or END not in text:
         raise ValueError(f"status markers not found in {readme} (need {START!r} ... {END!r})")
     head, rest = text.split(START, 1)
     block, tail = rest.split(END, 1)
-    _old_check, old_update = parse_existing(block)
+    lang = detect_language(block, readme)
+    check_label, update_label = LABELS[lang]
+    _old_check, old_update = parse_existing(block, lang)
     new_update = today if lists_changed else old_update
     new_block = (
         "\n"
-        f"- Последняя проверка обновления: {today}\n"
-        f"- Последнее обновление списков: {new_update}\n"
+        f"- {check_label}: {today}\n"
+        f"- {update_label}: {new_update}\n"
     )
     readme.write_text(head + START + new_block + END + tail, encoding="utf-8", newline="\n")
-    return today, new_update
+    return lang, today, new_update
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -80,11 +103,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"error: README not found: {readme}", file=sys.stderr)
         return 1
     try:
-        check, update = update_readme(readme, lists_changed=args.lists_changed, today=today)
+        lang, check, update = update_readme(readme, lists_changed=args.lists_changed, today=today)
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(f"status: check={check} lists-updated={update} lists-changed={args.lists_changed}")
+    print(f"status: file={readme} lang={lang} check={check} lists-updated={update} lists-changed={args.lists_changed}")
     return 0
 
 

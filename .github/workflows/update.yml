@@ -1,7 +1,7 @@
 name: Monthly update
 
 # Проверка upstream (AmnestyTech/investigations) раз в месяц:
-# 1-е число, 04:17 UTC. Дата проверки в README обновляется при каждом запуске;
+# 1-е число, 04:17 UTC. Дата проверки в README.md/README.ru.md — при каждом запуске;
 # обновление списков коммитится только если файлы реально изменились.
 on:
   schedule:
@@ -31,20 +31,22 @@ jobs:
       - name: Update README status dates
         run: |
           if [ -n "$(git status --porcelain -- amnesty.txt amnesty-hosts.txt)" ]; then
-            python3 update_status.py --lists-changed
+            python3 update_status.py --readme README.md --lists-changed
+            python3 update_status.py --readme README.ru.md --lists-changed
           else
-            python3 update_status.py --no-lists-changed
+            python3 update_status.py --readme README.md --no-lists-changed
+            python3 update_status.py --readme README.ru.md --no-lists-changed
           fi
 
       - name: Commit and push if anything changed
         run: |
-          if [ -z "$(git status --porcelain -- amnesty.txt amnesty-hosts.txt README.md)" ]; then
+          if [ -z "$(git status --porcelain -- amnesty.txt amnesty-hosts.txt README.md README.ru.md)" ]; then
             echo "No changes (lists unchanged, check date already current); nothing to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add amnesty.txt amnesty-hosts.txt README.md
+          git add amnesty.txt amnesty-hosts.txt README.md README.ru.md
           if ! git diff --cached --quiet -- amnesty.txt amnesty-hosts.txt; then
             git commit -m "Update Amnesty IOC list ($(date -u +%Y-%m-%d))"
           else

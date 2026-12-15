@@ -1,98 +1,100 @@
-# Amnesty IOCs — единый список для AdGuard Home, Pi-hole, AdAway и /etc/hosts
+[English](README.md) | [Русский](README.ru.md)
 
-Все доменные индикаторы компрометации из [AmnestyTech/investigations](https://github.com/AmnestyTech/investigations),
-собранные в один набор доменов и выпускаемые двумя файлами в разных форматах из одного источника:
-`amnesty.txt` для AdGuard Home / AdGuard DNS (правила `||domain^`) и `amnesty-hosts.txt`
-для Pi-hole, AdAway и `/etc/hosts` (строки `0.0.0.0 <домен>`).
-IP-адреса отбрасываются в обоих файлах: туда попадают только домены.
+# Amnesty IOCs — one list for AdGuard Home, Pi-hole, AdAway and /etc/hosts
+
+All domain indicators of compromise from [AmnestyTech/investigations](https://github.com/AmnestyTech/investigations),
+merged into a single set of domains and published as two files in different formats from one source:
+`amnesty.txt` for AdGuard Home / AdGuard DNS (`||domain^` rules) and `amnesty-hosts.txt`
+for Pi-hole, AdAway and `/etc/hosts` (`0.0.0.0 <domain>` lines).
+IP addresses are dropped in both files: only domains make it in.
 
 <!-- status:start -->
-- Последняя проверка обновления: 2026-12-15
-- Последнее обновление списков: 2026-12-15
+- Last update check: 2026-12-15
+- Last lists update: 2026-12-15
 <!-- status:end -->
-_(даты в UTC; проверка — ежемесячный запуск автоматического обновления, обновление — последнее изменение файлов списков.)_
+_(dates in UTC; check — the monthly automated update run, update — the last change to the list files.)_
 
-## Адрес для AdGuard Home (один, постоянный)
+## AdGuard Home address (one, permanent)
 
 ```
 https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty.txt
 ```
 
-Добавление в AdGuard Home: **Фильтры → Добавить фильтр → Добавить собственный фильтр** → вставить URL выше.
-Адрес всегда указывает на актуальную версию в ветке `main`; сам AdGuard Home периодически
-перечитывает фильтр по этому URL в соответствии со своим интервалом обновления фильтров.
+Adding to AdGuard Home: **Filters → Add filter → Add custom filter** → paste the URL above.
+The address always points to the current version on the `main` branch; AdGuard Home itself periodically
+re-reads the filter from this URL according to its own filter refresh interval.
 
-## Pi-hole, AdAway и /etc/hosts
+## Pi-hole, AdAway and /etc/hosts
 
 ```
 https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.txt
 ```
 
-- **Pi-hole:** добавить URL как adlist (**Adlist settings**), затем обновить gravity.
-- **AdAway:** добавить URL как источник hosts в настройках AdAway.
-- **/etc/hosts:** скачать файл и дописать его в `/etc/hosts` один раз (при повторном запуске строки задублируются):
+- **Pi-hole:** add the URL as an adlist (**Adlist settings**), then update gravity.
+- **AdAway:** add the URL as a hosts source in the AdAway settings.
+- **/etc/hosts:** download the file and append it to `/etc/hosts` once (re-running duplicates the lines):
 
   ```bash
   curl -fsSL https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.txt -o /tmp/amnesty-hosts.txt
   sudo sh -c 'cat /tmp/amnesty-hosts.txt >> /etc/hosts'
   ```
 
-## Что внутри
+## What's inside
 
-- Все файлы `*domain*.txt` из всех расследований Amnesty (включая `v2_domains.txt`, `v3_domains.txt` и т.д.).
-- Колонка `domain_name` из `2018-08-01_nso/indicators.csv` (там домены идут в паре с IP — берётся только домен).
-- Индикаторы `domain-name` из `*.stix2` (на сегодня полностью дублируют доменные txt, но подстрахуют,
-  если будущие расследования опубликуют только STIX).
-- Дубликаты (в том числе между файлами одного расследования) удалены, список отсортирован.
-  Оба файла содержат один и тот же набор доменов; текущее число правил указано в заголовке
-  каждого файла (`! Number of rules: ...` в `amnesty.txt`, `# Number of rules: ...` в hosts-версии).
-- **Отброшены:** все IP-адреса (IPv4/IPv6), включая те, что лежат в файле с именем `domains.txt`
-  у `2024-12-16_serbia_novispy` (там доменов нет — только IP, поэтому это расследование даёт 0 правил),
-  а также e-mail, хэши, имена процессов/файлов и всё прочее, что не является доменным именем:
-  оно не имеет смысла как DNS-правило AdGuard Home.
+- All `*domain*.txt` files from all Amnesty investigations (including `v2_domains.txt`, `v3_domains.txt`, etc.).
+- The `domain_name` column of `2018-08-01_nso/indicators.csv` (domains are paired with IPs there — only the domain is taken).
+- `domain-name` indicators from `*.stix2` bundles (today they fully duplicate the domain txt files, but they will cover
+  future investigations if those are published only as STIX).
+- Duplicates (including across files of the same investigation) are removed, the list is sorted.
+  Both files contain the same set of domains; the current rule count is in the header of each file
+  (`! Number of rules: ...` in `amnesty.txt`, `# Number of rules: ...` in the hosts version).
+- **Dropped:** all IP addresses (IPv4/IPv6), including those in the file named `domains.txt`
+  of `2024-12-16_serbia_novispy` (there are no domains there — only IPs, so that investigation yields 0 rules),
+  as well as e-mail addresses, hashes, process/file names and everything else that is not a domain name:
+  it makes no sense as a DNS rule in AdGuard Home.
 
-Правило `||domain^` блокирует домен и все его поддомены. Если в источнике есть и родительский домен,
-и его поддомены по отдельности — оба остаются в списке (дублирование безвредно).
-В hosts-версии каждая строка блокирует только точное имя без поддоменов — это ограничение самого формата.
+A `||domain^` rule blocks the domain and all of its subdomains. If the source contains both a parent domain
+and its subdomains individually, both stay in the list (the duplication is harmless).
+In the hosts version each line blocks only the exact name, without subdomains — that is a limitation of the format itself.
 
-> ⚠️ Индикаторы Amnesty — исторические IOC многолетней давности. Домен из списка мог
-> истечь и быть перерегистрирован кем-то посторонним; правило блокирует только DNS-обращения
-> к этому имени. Взвешивайте это при включении фильтра на всех клиентах сети.
+> ⚠️ Amnesty indicators are historical IOCs from many years ago. A domain from the list may have
+> expired and been re-registered by someone unrelated; the rule blocks only DNS queries
+> to that name. Weigh this before enabling the filter on all clients of your network.
 
-## Автообновление (раз в месяц)
+## Automatic updates (once a month)
 
-GitHub Actions (`.github/workflows/update.yml`) по расписанию `17 4 1 * *` (1-е число месяца, 04:17 UTC)
-заново собирает списки из upstream и коммитит обновление в `main` **только если файлы изменились**.
-Если upstream не менялся — коммитов нет, а адреса фильтров продолжают отдавать прежние актуальные версии.
+GitHub Actions (`.github/workflows/update.yml`) on the `17 4 1 * *` schedule (the 1st of the month, 04:17 UTC)
+rebuilds the lists from upstream and commits an update to `main` **only if the files changed**.
+If upstream did not change, there are no commits and the filter addresses keep serving the previous current versions.
 
-## Локальная пересборка
+## Local rebuild
 
-Нужен только Python ≥ 3.9 (стандартная библиотека, без зависимостей):
+Only Python ≥ 3.9 is needed (standard library, no dependencies):
 
 ```bash
 git clone https://github.com/lazyeel/amnesty-agh-filter.git
 cd amnesty-agh-filter
-python3 build.py            # клонирует upstream в temp-каталог и пересобирает оба файла
+python3 build.py            # clones upstream into a temp directory and rebuilds both files
 ```
 
-Уже есть локальный клон upstream? Передайте `--src-dir`:
+Already have a local clone of upstream? Pass `--src-dir`:
 
 ```bash
 python3 build.py --src-dir /path/to/investigations
 ```
 
-`build.py` печатает статистику по каждому источнику: сколько валидных доменов,
-сколько отброшено IP и невалидных строк. Если валидных доменов не нашлось,
-скрипт падает с ошибкой вместо публикации пустого фильтра.
-Hosts-версию можно отключить ключом `--hosts-output ""` или записать по другому пути
-через `--hosts-output <путь>`.
+`build.py` prints statistics for each source: how many valid domains,
+how many IPs and invalid lines were dropped. If no valid domains are found,
+the script fails instead of publishing an empty filter.
+The hosts version can be disabled with `--hosts-output ""` or written elsewhere
+via `--hosts-output <path>`.
 
-## Источник и лицензия
+## Source and license
 
 - Upstream: [AmnestyTech/investigations](https://github.com/AmnestyTech/investigations)
-  (Amnesty International Security Lab), индикаторы опубликованы под лицензией CC BY 2.0 —
-  см. README upstream.
-- Скрипт сборки в этом репозитории: MIT (см. [LICENSE](LICENSE)); лицензия MIT не распространяется
-  на сами индикаторы.
-- Коммит upstream, из которого собраны текущие `amnesty.txt` и `amnesty-hosts.txt`,
-  указан в заголовках обоих файлов (`Upstream commit: ...`).
+  (Amnesty International Security Lab); the indicators are published under the CC BY 2.0 license —
+  see the upstream README.
+- The build script in this repository: MIT (see [LICENSE](LICENSE)); the MIT license does not apply
+  to the indicators themselves.
+- The upstream commit the current `amnesty.txt` and `amnesty-hosts.txt` were built from
+  is indicated in the headers of both files (`Upstream commit: ...`).
