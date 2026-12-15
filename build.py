@@ -9,7 +9,10 @@ Sources (from a checkout of https://github.com/AmnestyTech/investigations):
 
 Everything that is not a domain name is dropped: IP addresses (v4/v6),
 e-mails, hashes and any other line that fails hostname validation.
-Output is a sorted, deduplicated AdGuard filter (``||domain^`` rules).
+Outputs (same sorted, deduplicated domain set, two formats):
+  * ``amnesty.txt`` — AdGuard filter (``||domain^`` rules; also blocks subdomains),
+  * ``amnesty-hosts.txt`` — hosts file (``0.0.0.0 <domain>`` lines) for
+    Pi-hole, AdAway and /etc/hosts (exact hostnames only).
 Stdlib only; Python >= 3.9.
 """
 
@@ -189,6 +192,28 @@ def render(domains: list[str], sha: str) -> str:
     return "\n".join(header + [""] + rules) + "\n"
 
 
+def render_hosts(domains: list[str], sha: str) -> str:
+    """Hosts-file rendering of the same domain set (Pi-hole/AdAway//etc/hosts).
+
+    Unlike ``||domain^`` rules, hosts entries match the exact hostname only.
+    Comments use ``#`` so the file is valid as /etc/hosts content verbatim.
+    """
+    header = [
+        "# Title: Amnesty International IOCs - domains only (hosts format)",
+        "# Description: All domain indicators merged from AmnestyTech/investigations. IP addresses are excluded.",
+        f"# Homepage: {FILTER_HOMEPAGE}",
+        f"# Source: {UPSTREAM_PAGE}",
+        f"# Upstream commit: {sha}",
+        "# License: CC BY 2.0 (upstream indicators)",
+        f"# Number of rules: {len(domains)}",
+        "# Format: hosts file (0.0.0.0 <domain>) for Pi-hole, AdAway and /etc/hosts.",
+        "# Note: hosts entries block the exact hostname only, without subdomains.",
+        "# For AdGuard Home subdomain blocking, use amnesty.txt instead.",
+    ]
+    lines = [f"0.0.0.0\t{domain}" for domain in domains]
+    return "\n".join(header + [""] + lines) + "\n"
+
+
 def clone_upstream(dest: Path, url: str, branch: str) -> Path:
     subprocess.run(
         ["git", "clone", "--depth", "1", "--branch", branch, url, str(dest)],
@@ -199,7 +224,12 @@ def clone_upstream(dest: Path, url: str, branch: str) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--output", default="amnesty.txt", help="output filter file (default: amnesty.txt)")
+    parser.add_argument("--output", default="amnesty.txt", help="output AdGuard filter file (default: amnesty.txt)")
+    parser.add_argument(
+        "--hosts-output",
+        default="amnesty-hosts.txt",
+        help="output hosts file for Pi-hole/AdAway//etc/hosts (default: amnesty-hosts.txt; empty string disables)",
+    )
     parser.add_argument("--src-dir", help="use an existing upstream checkout instead of cloning")
     parser.add_argument("--upstream-url", default=UPSTREAM_URL, help="upstream git URL")
     parser.add_argument("--branch", default=UPSTREAM_BRANCH, help="upstream branch")
@@ -241,6 +271,10 @@ def main(argv: list[str] | None = None) -> int:
     output = Path(args.output)
     output.write_text(render(domains, sha), encoding="utf-8", newline="\n")
     print(f"wrote {output} ({len(domains)} rules)")
+    if args.hosts_output:
+        hosts_output = Path(args.hosts_output)
+        hosts_output.write_text(render_hosts(domains, sha), encoding="utf-8", newline="\n")
+        print(f"wrote {hosts_output} ({len(domains)} rules)")
     return 0
 
 
