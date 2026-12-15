@@ -1,6 +1,6 @@
 ! Title: Amnesty International IOCs - domains only (AdGuard Home)
 ! Description: All domain indicators merged from AmnestyTech/investigations. IP addresses are excluded.
-! Homepage: https://github.com/lazyeel/amnesty-agh-filter
+! Homepage: https://github.com/lazyeel/amnesty-filter
 ! Source: https://github.com/AmnestyTech/investigations
 ! Upstream commit: 3d8f248a0d01
 ! License: CC BY 2.0 (upstream indicators)

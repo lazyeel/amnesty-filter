@@ -17,7 +17,7 @@ _(dates in UTC; check — the daily automated update run, update — the last ch
 ## AdGuard Home address (one, permanent)
 
 ```
-https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty.txt
+https://raw.githubusercontent.com/lazyeel/amnesty-filter/main/amnesty.txt
 ```
 
 Adding to AdGuard Home: **Filters → Add filter → Add custom filter** → paste the URL above.
@@ -27,7 +27,7 @@ re-reads the filter from this URL according to its own filter refresh interval.
 ## Pi-hole, AdAway and /etc/hosts
 
 ```
-https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.txt
+https://raw.githubusercontent.com/lazyeel/amnesty-filter/main/amnesty-hosts.txt
 ```
 
 - **Pi-hole:** add the URL as an adlist (**Adlist settings**), then update gravity.
@@ -35,7 +35,7 @@ https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.
 - **/etc/hosts:** download the file and append it to `/etc/hosts` once (re-running duplicates the lines):
 
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.txt -o /tmp/amnesty-hosts.txt
+  curl -fsSL https://raw.githubusercontent.com/lazyeel/amnesty-filter/main/amnesty-hosts.txt -o /tmp/amnesty-hosts.txt
   sudo sh -c 'cat /tmp/amnesty-hosts.txt >> /etc/hosts'
   ```
 
@@ -72,8 +72,8 @@ It also updates the README check date on every run, so the first run of each day
 Only Python ≥ 3.9 is needed (standard library, no dependencies):
 
 ```bash
-git clone https://github.com/lazyeel/amnesty-agh-filter.git
-cd amnesty-agh-filter
+git clone https://github.com/lazyeel/amnesty-filter.git
+cd amnesty-filter
 python3 build.py            # clones upstream into a temp directory and rebuilds both files
 ```
 

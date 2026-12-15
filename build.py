@@ -32,7 +32,7 @@ UPSTREAM_URL = "https://github.com/AmnestyTech/investigations.git"
 UPSTREAM_BRANCH = "master"
 UPSTREAM_PAGE = "https://github.com/AmnestyTech/investigations"
 # Canonical homepage of the generated filter; edit if you fork/re-name the repo.
-FILTER_HOMEPAGE = "https://github.com/lazyeel/amnesty-agh-filter"
+FILTER_HOMEPAGE = "https://github.com/lazyeel/amnesty-filter"
 
 # label(.label)*.tld  where tld is letters or a punycode A-label (xn--...)
 DOMAIN_RE = re.compile(

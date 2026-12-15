@@ -17,7 +17,7 @@ _(даты в UTC; проверка — ежедневный запуск авт
 ## Адрес для AdGuard Home (один, постоянный)
 
 ```
-https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty.txt
+https://raw.githubusercontent.com/lazyeel/amnesty-filter/main/amnesty.txt
 ```
 
 Добавление в AdGuard Home: **Фильтры → Добавить фильтр → Добавить собственный фильтр** → вставить URL выше.
@@ -27,7 +27,7 @@ https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty.txt
 ## Pi-hole, AdAway и /etc/hosts
 
 ```
-https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.txt
+https://raw.githubusercontent.com/lazyeel/amnesty-filter/main/amnesty-hosts.txt
 ```
 
 - **Pi-hole:** добавить URL как adlist (**Adlist settings**), затем обновить gravity.
@@ -35,7 +35,7 @@ https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.
 - **/etc/hosts:** скачать файл и дописать его в `/etc/hosts` один раз (при повторном запуске строки задублируются):
 
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/lazyeel/amnesty-agh-filter/main/amnesty-hosts.txt -o /tmp/amnesty-hosts.txt
+  curl -fsSL https://raw.githubusercontent.com/lazyeel/amnesty-filter/main/amnesty-hosts.txt -o /tmp/amnesty-hosts.txt
   sudo sh -c 'cat /tmp/amnesty-hosts.txt >> /etc/hosts'
   ```
 
@@ -72,8 +72,8 @@ GitHub Actions (`.github/workflows/update.yml`) по расписанию `0 5 *
 Нужен только Python ≥ 3.9 (стандартная библиотека, без зависимостей):
 
 ```bash
-git clone https://github.com/lazyeel/amnesty-agh-filter.git
-cd amnesty-agh-filter
+git clone https://github.com/lazyeel/amnesty-filter.git
+cd amnesty-filter
 python3 build.py            # клонирует upstream в temp-каталог и пересобирает оба файла
 ```
 
