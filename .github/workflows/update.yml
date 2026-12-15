@@ -45,7 +45,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add amnesty.txt amnesty-hosts.txt README.md
-          if [ -n "$(git status --porcelain --cached -- amnesty.txt amnesty-hosts.txt)" ]; then
+          if ! git diff --cached --quiet -- amnesty.txt amnesty-hosts.txt; then
             git commit -m "Update Amnesty IOC list ($(date -u +%Y-%m-%d))"
           else
             git commit -m "Record monthly update check ($(date -u +%Y-%m-%d))"
