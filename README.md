@@ -9,7 +9,7 @@ for Pi-hole, AdAway and `/etc/hosts` (`0.0.0.0 <domain>` lines).
 IP addresses are dropped in both files: only domains make it in.
 
 <!-- status:start -->
-- Last update check: 2026-12-25
+- Last update check: 2026-12-26
 - Last lists update: 2026-12-15
 <!-- status:end -->
 _(dates in UTC; check — the daily automated update run, update — the last change to the list files.)_
